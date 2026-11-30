@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing and Brute Force Detection Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #1e1e1e;
+            color: #ffffff;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto 20px;
+        }
+        .chart-container {
+            background-color: #2a2a2a;
+            border-radius: 8px;
+            padding: 20px;
+            height: 300px;
+        }
+        h1, h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: #2a2a2a;
+        }
+        th, td {
+            border: 1px solid #444;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>Phishing and Brute Force Detection Dashboard</h1>
+    <div class="dashboard">
+        <div class="chart-container">
+            <h2>Predictor Distribution</h2>
+            <canvas id="predictorChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <h2>Domain Distribution</h2>
+            <canvas id="domainChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <h2>IP Distribution</h2>
+            <canvas id="ipChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <h2>URL Distribution</h2>
+            <canvas id="urlChart"></canvas>
+        </div>
+    </div>
+
+    <h2>Phishing Emails Captured by Honeypot</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>From</th>
+                <th>Subject</th>
+                <th>Body</th>
+                <th>Domain</th>
+                <th>IP</th>
+                <th>URLs</th>
+                <th>Predictor</th>
+            </tr>
+        </thead>
+        <tbody id="phishingEmailTableBody">
+            <!-- Phishing email rows will be inserted here dynamically -->
+        </tbody>
+    </table>
+
+    <h2>Brute Force Attempts</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>IP</th>
+                <th>Timestamp</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="bruteForceTableBody">
+            <!-- Brute force attempt rows will be inserted here dynamically -->
+        </tbody>
+    </table>
+
+    <script>
+        function createChart(elementId, data, label) {
+            const ctx = document.getElementById(elementId).getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        data: Object.values(data),
+                        backgroundColor: [
+                            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function populatePhishingTable(emails) {
+            const tableBody = document.getElementById('phishingEmailTableBody');
+            emails.forEach(email => {
+                const row = tableBody.insertRow();
+                row.insertCell(0).textContent = email.sender_email;
+                row.insertCell(1).textContent = email.subject;
+                row.insertCell(2).textContent = email.body.substring(0, 100) + '...';
+                row.insertCell(3).textContent = email.domain;
+                row.insertCell(4).textContent = email.ip;
+                row.insertCell(5).textContent = email.urls.join(', ');
+                row.insertCell(6).textContent = email.predictor;
+            });
+        }
+
+        function populateBruteForceTable(attempts) {
+            const tableBody = document.getElementById('bruteForceTableBody');
+            attempts.forEach(attempt => {
+                const row = tableBody.insertRow();
+                row.insertCell(0).textContent = attempt.username;
+                row.insertCell(1).textContent = attempt.ip;
+                row.insertCell(2).textContent = attempt.timestamp;
+                row.insertCell(3).textContent = attempt.status;
+            });
+        }
+
+        fetch('/api/data')
+            .then(response => response.json())
+            .then(data => {
+                createChart('predictorChart', data.predictor_data, 'Predictor Distribution');
+                createChart('domainChart', data.domain_data, 'Domain Distribution');
+                createChart('ipChart', data.ip_data, 'IP Distribution');
+                createChart('urlChart', data.url_data, 'URL Distribution');
+                populatePhishingTable(data.phishing_emails);
+                populateBruteForceTable(data.brute_force_attempts);
+            });
+    </script>
+</body>
+</html>

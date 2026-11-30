@@ -1,0 +1,2 @@
+src.zip filter=lfs diff=lfs merge=lfs -text
+version/tesis.rar filter=lfs diff=lfs merge=lfs -text

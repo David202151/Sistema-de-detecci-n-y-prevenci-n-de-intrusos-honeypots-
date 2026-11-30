@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome, {{ username }}!</h2>
+        <h3>Online Transaction System</h3>
+        <div class="transaction-form">
+            <input type="text" placeholder="Recipient">
+            <input type="number" placeholder="Amount">
+            <button>Send Money</button>
+        </div>
+        <div class="transaction-history">
+            <h4>Recent Transactions</h4>
+            <ul>
+                <li>Sent $50 to John Doe</li>
+                <li>Received $30 from Jane Smith</li>
+                <li>Sent $100 to Alice Johnson</li>
+            </ul>
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+</body>
+</html>
